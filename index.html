@@ -677,9 +677,12 @@ const bind={
   const sms=t=>'sms:&body='+encodeURIComponent(t);
   const setLinks=()=>{$('#invsq')&&($('#invsq').href=sms(squadTxt()));$('#sendback')&&($('#sendback').href=sms(backTxt()))};setLinks();
   const framed=(()=>{try{return window.top!==window}catch(_){return true}})();
+  const copySync=t=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok};
+  const showFb=(t,msg)=>{const x=$('#fb');x.hidden=false;x.value=t;x.focus();x.select();toast(msg)};
   const share=(e,t)=>{if(framed)return;e.preventDefault();const b=e.currentTarget;
-   const copy=()=>{cp(t,b);toast('Copied. Paste it into a message')};
-   if(navigator.share)navigator.share({text:t}).catch(err=>{if(err&&err.name!=='AbortError')copy()});else copy()};
+   if(navigator.share&&(!navigator.canShare||navigator.canShare({text:t}))){navigator.share({text:t}).catch(err=>{if(err&&err.name==='AbortError')return;showFb(t,'This browser didn’t open its share menu ('+(err&&err.name||'error')+'), so the text is below to copy')});return}
+   if(copySync(t)){const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1600);toast('Copied. Paste it into a message');return}
+   cp(t,b)};
   $('#invsq')&&($('#invsq').onclick=e=>{if(needName()){e.preventDefault();return}share(e,squadTxt())});
   $('#sendback')&&($('#sendback').onclick=e=>share(e,backTxt()));
   
