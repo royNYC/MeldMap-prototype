@@ -474,7 +474,7 @@ const dec=s=>{if(s.length!==16)return null;let v=0n;for(const ch of s){const i=A
  const p=[];for(let i=4;i>=0;i--){const y=Number(v&127n);v>>=7n;const x=Number(v&127n);v>>=7n;if(x===127&&y===127){p[i]=null;continue}if(x>100||y>100)return null;p[i]=[x/100,y/100]}if(p.filter(Boolean).length<3)return null;return{n:Number(v&1023n),p}};
 
 /* ---------- state ---------- */
-const KEY='vibemap.v1',PROTO=/[?&]proto\b/.test(location.search);
+const KEY='vibemap.v1',PROTO=(()=>{try{if(/[?&]proto\b/.test(location.search))localStorage.setItem('meldmap.proto','1');return localStorage.getItem('meldmap.proto')==='1'}catch(_){return /[?&]proto\b/.test(location.search)}})();
 const S={name:'',plays:{},adds:[],tess:{},tut:0,unlock:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -610,7 +610,7 @@ function vHome(){
  `</div><button class="cta" id="play" ${T.type==='friend'&&!f?'disabled':''}>Play Day ${TODAY}</button>`)+
  `<p class="note">Five things, one map, about two minutes. Nobody sees your answers until they've placed theirs.</p></section></div>`+
  `<div class="col">${vYest()}${vArch()}</div></div>`+
- `<p class="note">Prototype: the New York crowd is simulated. Invite links are real and work between phones.</p>`}
+ `<p class="note">Prototype: the New York crowd is simulated. Invite links are real and work between phones.</p>`+(PROTO?'<button class="linkish" id="reset" style="display:block;margin:0 auto 8px">Prototype: start over as a new player</button>':'')}
 
 function vYest(){
  const n=TODAY-1;if(n<1)return'';const d=dayData(n),pl=S.plays[n],it=d.items[YI];
@@ -785,6 +785,7 @@ const bind={
   $('#full').onclick=()=>{fromLink=false;go('home')};
  },
  home(){
+  $('#reset')&&($('#reset').onclick=resetAll);
   app.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const k=b.dataset.mt;codeMsg='';if(k==='friend'){if(T.type!=='friend')T={type:'friend',f:null}}else T={type:k};render()});
   const uc=$('#usecode');if(uc){const go2=()=>{codeMsg=parseCode($('#code').value);if(codeMsg)T={type:'friend',f:null};render();$('#play')&&!codeMsg&&$('#play').focus()};uc.onclick=go2;$('#code').onkeydown=e=>{if(e.key==='Enter')go2()}}
   $('#play')&&($('#play').onclick=()=>startGame(T.type==='friend'&&T.f&&!S.plays[T.f.n]?T.f.n:TODAY,true));
