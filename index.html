@@ -208,7 +208,7 @@ ol.steps b{display:block;font-weight:600}
 .ask{text-align:center;margin:-6px 0 14px;color:var(--mute);font-size:15px;font-weight:500}
 .readout{text-align:center;margin:14px 0 0;font:italic 400 21px/1.3 var(--disp);min-height:1.3em}
 .meaning{margin:8px 0 0;font-size:16px}
-.match{display:grid;gap:16px}
+.match{display:grid;gap:16px}.hero-score .conn{margin:8px auto 0;max-width:30ch;font-size:14px;color:var(--mute,#6b7280)}
 .match .hero-score{padding:0}
 .match .medal{width:min(44vw,172px);margin-top:0}
 .match .medal .num{font-size:64px}
@@ -540,7 +540,7 @@ function vMatch(){
  const n=R.n,d=dayData(n),f=R.tg.f,fn=esc(f.name),sc=score(n,R.p,R.tg),isT=n===TODAY&&R.scored;
  const lines=d.items.map((_,i)=>`<line x1="${BX(R.p[i][0])}" y1="${BY(R.p[i][1])}" x2="${BX(f.p[i][0])}" y2="${BY(f.p[i][1])}"/>`).join('');
  const toks=d.items.map((_,i)=>tok(f.p[i],f.color,'',hash(f.name),28,'pop',String(i+1))).join('')+d.items.map((_,i)=>tok(R.p[i],ME_C,'',7,32,'me pop',String(i+1))).join('');
- const head=`<section class="hero-score"><span class="k">Day ${n}${R.scored?'':' · practice'}</span><div class="medal">${medalSVG(hash(JSON.stringify(R.p)+':'+n))}<div class="num"><span>${sc.head}<small>%</small></span></div></div><div class="lbl">You and ${fn}</div><p class="meaning">${meaning(sc.head)}</p></section>`;
+ const head=`<section class="hero-score"><span class="k">Day ${n}${R.scored?'':' · practice'}</span><div class="medal">${medalSVG(hash(JSON.stringify(R.p)+':'+n))}<div class="num"><span>${sc.head}<small>%</small></span></div></div><div class="lbl">You and ${fn}</div><p class="meaning">${meaning(sc.head)}</p>${R.conn?`<p class="conn">${R.conn==='new'?`${fn} is in your squad now.`:`${fn}’s Day ${n} picks are saved.`} Each time ${fn} sends you a score link, it shows up here.</p>`:''}</section>`;
  const cmp=`<section class="panel"><div class="ph2"><h3>Your picks and ${fn}’s</h3><span class="lg"><i class="me"></i><b>You</b><i></i><b>${fn}</b></span></div>`+
   board(n,{tokens:toks,lines,id:'mb',anc:true})+
   `<div class="mitems">${d.items.map((it,i)=>`<div class="mi"><i class="n">${i+1}</i><span>${esc(it[0])}</span><em>${closeWord(sc.per[i])}</em></div>`).join('')}</div></section>`;
@@ -618,7 +618,12 @@ function parseCode(raw){
  if(!r)return"That code doesn't look right. Check it with your friend.";
  if(r.n!==TODAY)return`That code was for Day ${r.n}. Codes only work on the day they were made.`;
  T={type:'friend',f:{name:cap(nm),color:INV_C,p:r.p,n:r.n,raw:s}};return''}
-function readHash(){const m=/^#meld-([A-Za-z]{1,8})-([2-9A-Za-z]{16})$/.exec(location.hash);if(m){codeMsg=parseCode(m[1]+'-'+m[2]);fromLink=!codeMsg}}
+function connect(nm,r,raw){const mine=S.plays[r.n];if(JSON.stringify(mine.p)===JSON.stringify(r.p))return false;
+ let a=S.adds.find(z=>z.name===nm);const isNew=!a;if(!a){a={name:nm,color:INV_C,plays:{}};S.adds.push(a)}a.plays[r.n]=r.p;save();
+ R={n:r.n,p:mine.p,tg:{type:'friend',f:{name:nm,color:a.color,p:r.p,n:r.n,raw}},scored:true,k:0,conn:isNew?'new':'old'};view='match';fromLink=false;codeMsg='';return true}
+function readHash(){const m=/^#meld-([A-Za-z]{1,8})-([2-9A-Za-z]{16})$/.exec(location.hash);if(!m)return;
+ const raw=m[2].toUpperCase(),r=dec(raw),nm=cap(m[1].toUpperCase());if(r&&S.plays[r.n]&&connect(nm,r,raw))return;
+ codeMsg=parseCode(m[1]+'-'+m[2]);fromLink=!codeMsg}
 const bind={
  welcome(){
   $('#wplay').onclick=()=>startGame(TODAY,true);
@@ -660,7 +665,7 @@ const bind={
   const d=dayData(R.n),hi=sc.per.indexOf(Math.max(...sc.per)),lo=sc.per.indexOf(Math.min(...sc.per));
   const link=()=>`${APP_URL}#meld-${myName()}-${enc(R.n,R.p)}`;
   const squadTxt=()=>(sc.head<35?`${f.name} and I are only ${sc.head}% in sync on today’s Meldmap. Are you more on my wavelength?`:`I’m ${sc.head}% in sync with ${f.name} on today’s Meldmap. Can you beat that?`)+`\nPlace 5 things by gut feel and see how in sync we are:\n${link()}`;
-  const backTxt=()=>`We’re ${sc.head}% in sync on today’s Meldmap ${sc.per.map(v=>EMO[tier(v)]).join('')}`+(sc.per[hi]-sc.per[lo]<10?'':`\nClosest on ${d.items[hi][0]}. Furthest apart on ${d.items[lo][0]}.`);
+  const backTxt=()=>`We’re ${sc.head}% in sync on today’s Meldmap ${sc.per.map(v=>EMO[tier(v)]).join('')}`+(sc.per[hi]-sc.per[lo]<10?'':`\nClosest on ${d.items[hi][0]}. Furthest apart on ${d.items[lo][0]}.`)+`\nSee our maps side by side:\n${link()}`;
   let cur='';
   const sheet=(title,to,t)=>{cur=t;$('#shh').textContent=title;$('#shto').textContent=to;
    $('#shb').innerHTML=esc(t).replace(/(https:\/\/\S+)/g,'<a>$1</a>');$('#shfb').hidden=true;
@@ -684,7 +689,7 @@ const bind={
    if(copySync(t)){const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1600);toast('Copied. Paste it into a message');return}
    cp(t,b)};
   $('#invsq')&&($('#invsq').onclick=e=>{if(needName()){e.preventDefault();return}share(e,squadTxt())});
-  $('#sendback')&&($('#sendback').onclick=e=>share(e,backTxt()));
+  $('#sendback')&&($('#sendback').onclick=e=>{if(needName()){e.preventDefault();return}share(e,backTxt())});
   
  },
  result(){
@@ -754,7 +759,7 @@ setInterval(()=>{const e=$('#cd');if(!e)return;const now=new Date(),mid=new Date
 function maybeWelcome(){const fresh=!S.tut&&!Object.keys(S.plays).length;
  if(!S.plays[TODAY]&&(view==='home'||view==='welcome')&&((fromLink&&T.type==='friend'&&T.f)||fresh)){if(T.type!=='friend'||!T.f){T={type:'friend',f:demoInviter()};if(codeMsg)codeMsg='That invite link didn’t work, so this is a sample round with Roy.'}view='welcome'}}
 function resetAll(){S.name='';S.plays={};S.adds=[];S.tess={};S.tut=0;S.unlock=0;save();T={type:'squad'};codeMsg='';fromLink=false;G=null;R=null;view='home';readHash();maybeWelcome();render();scrollTo(0,0)}
-addEventListener('hashchange',()=>{readHash();if(view==='home'||view==='welcome'){maybeWelcome();render()}});
+addEventListener('hashchange',()=>{const v=view,r0=R;readHash();if(view!==v||R!==r0){render();scrollTo(0,0)}else if(view==='home'||view==='welcome'){maybeWelcome();render()}});
 
 window.claude?.hot?.snapshot?.(()=>({view,G,R,T,YI}));
 const start=d=>{if(d&&d.view){view=d.view;G=d.G;R=d.R;T=d.T||T;YI=d.YI||0}
