@@ -507,12 +507,12 @@ function vYest(){
  `<p class="fine">${pl?`${esc(it[0])}: you scored ${world(it,pl.p[YI])} here, where the darker cloud is where most people put it.`:'The darker the cloud, the more people put it there.'}</p></section>`}
 
 function vArch(){
- const st=Math.max(1,TODAY-6),ns=[...Array(14)].map((_,i)=>st+i);
+ const st=Math.max(1,TODAY-6),ns=[...Array(TODAY-st+1)].map((_,i)=>st+i);
  return`<section class="panel"><div class="ph2"><h3>More maps</h3><span>Practice rounds aren't scored</span></div><div class="arch">`+
- ns.map(n=>{const d=dayData(n),fut=n>TODAY,lock=fut&&!S.unlock,pl=S.plays[n],h=hues(n);
-  const tag=n===TODAY?(pl?'Played today':'Today'):fut?(lock?'Opens '+fmt(n,{month:'short',day:'numeric'}):'Preview'):(pl?'Played':'Play for fun');
-  return`<button class="day${n===TODAY?' today':''}" data-day="${n}" ${lock?'disabled':''} style="--c1:${h[0]};--c2:${h[1]};--c4:${h[3]}"><b>Day ${n}</b><span>${esc(d.x[0])} ↔ ${esc(d.x[1])}</span><span>${esc(d.y[0])} ↔ ${esc(d.y[1])}</span><em>${tag}</em></button>`}).join('')+
- `</div><label class="tog"><input type="checkbox" id="unl" ${S.unlock?'checked':''}> Prototype only: unlock upcoming maps</label></section>`}
+ ns.map(n=>{const d=dayData(n),pl=S.plays[n],h=hues(n);
+  const tag=n===TODAY?(pl?'Played today':'Today'):(pl?'Played':'Play for fun');
+  return`<button class="day${n===TODAY?' today':''}" data-day="${n}" style="--c1:${h[0]};--c2:${h[1]};--c4:${h[3]}"><b>Day ${n}</b><span>${esc(d.x[0])} ↔ ${esc(d.x[1])}</span><span>${esc(d.y[0])} ↔ ${esc(d.y[1])}</span><em>${tag}</em></button>`}).join('')+
+ `</div></section>`}
 
 function vPlay(){
  const d=dayData(G.n),it=d.items[G.i];
@@ -632,7 +632,7 @@ const bind={
   bindYest();
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const n=+b.dataset.day,pl=S.plays[n];
    if(pl){R={n,p:pl.p,tg:pl.tg,scored:true,k:0};go(pl.tg.type==='friend'&&pl.tg.f?'match':'result')}else startGame(n,n===TODAY)});
-  $('#unl').onchange=e=>{S.unlock=e.target.checked?1:0;save();render()};
+  $('#unl')&&($('#unl').onchange=e=>{S.unlock=e.target.checked?1:0;save();render()});
  },
  play(){
   const b=$('#bd');let st=null;
