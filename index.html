@@ -192,8 +192,8 @@ textarea.fallback{width:100%;min-height:120px;margin-top:10px;border-radius:12px
 .day:disabled{cursor:default;opacity:.5}
 .tog{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--mute);font-weight:500;min-height:44px}
 .tog input{width:20px;height:20px;accent-color:var(--seal)}
-#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--btn);color:var(--btntx);font-weight:600;padding:12px 18px;border-radius:99px;box-shadow:0 12px 30px var(--shade);transition:transform .3s;z-index:50;max-width:calc(100vw - 32px);text-align:center}
-#toast.show{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--btn);color:var(--btntx);font-weight:600;padding:12px 18px;border-radius:99px;box-shadow:0 12px 30px var(--shade);transition:transform .3s,opacity .2s,visibility 0s .3s;z-index:50;max-width:calc(100vw - 32px);text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s,opacity .2s}
 .note{color:var(--mute);font-size:13px;text-align:center;margin:22px 0 0}
 .themeline{margin:0 0 10px;font:italic 400 20px/1.2 var(--disp);color:var(--seal)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
