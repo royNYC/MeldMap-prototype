@@ -214,6 +214,17 @@ ol.steps b{display:block;font-weight:600}
 .match .medal .num{font-size:64px}
 .match .hero-score .lbl{margin-top:8px;font-size:26px}
 .match .meaning{margin-top:4px}
+.tiername{font:400 34px/1.1 var(--disp);margin-top:10px;letter-spacing:.01em}
+.ladder{display:flex;justify-content:center;gap:4px;margin:8px auto 0;flex-wrap:wrap}
+.ladder span{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:999px;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.ladder span.past{color:var(--ink);box-shadow:inset 0 0 0 1px var(--mute)}
+.ladder span.on{color:var(--paper);background:var(--ink);box-shadow:none}
+.talk h3{margin:0 0 4px}
+.talk .tk{padding:10px 0;border-top:1px solid var(--line)}
+.talk .tk:first-of-type{border-top:0}
+.talk .tk span{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.talk .tk p{margin:2px 0 0;font-size:16px;line-height:1.35}
+.talk .tk b{font-weight:600}
 .squadup{box-shadow:0 0 0 1.5px var(--seal),0 10px 28px var(--shade)}
 .squadup .sub{margin-bottom:0}
 .sheet{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(27,35,48,.38)}
@@ -368,6 +379,14 @@ const dmax=it=>{if(dm.has(it))return dm.get(it);let m=0;for(let i=0;i<=40;i++)fo
 const world=(it,p)=>Math.round(100*dens(it,p[0],p[1])/dmax(it));
 const sync=(a,b)=>100*Math.exp(-(((a[0]-b[0])**2+(a[1]-b[1])**2)/.04));
 const meld=(A,B)=>Math.round(A.reduce((t,p,i)=>t+sync(p,B[i]),0)/A.length);
+/* Meld tiers. Swap names freely. q = share of simulated pairs below the tier; m = lowest score that can reach it. */
+const TIERS=[{k:'Post-it',d:'Barely stuck',q:0,m:0},{k:'Tape',d:'Holding, mostly',q:.45,m:15},{k:'Glue',d:'Firmly stuck together',q:.75,m:30},{k:'Epoxy',d:'Industrial strength',q:.92,m:45},{k:'Melded',d:'Practically one brain',q:.98,m:60}];
+const pairsMemo=new Map();
+const crowdPairs=n=>{if(pairsMemo.has(n))return pairsMemo.get(n);const d=dayData(n),r=rng(hash('pairs:'+n)),a=[];
+ for(let k=0;k<500;k++){const A=d.items.map(it=>sample(it,r)),B=d.items.map(it=>sample(it,r));a.push(meld(A,B))}pairsMemo.set(n,a);return a};
+const meldTier=(n,v)=>{const a=crowdPairs(n),below=a.filter(x=>x<v).length/a.length;let i=0;TIERS.forEach((t,j)=>{if(below>=t.q&&v>=t.m)i=j});
+ return{...TIERS[i],i,top:Math.max(1,Math.round(100*a.filter(x=>x>=v).length/a.length))}};
+const nearShare=(it,p)=>{const r=rng(hash('near:'+it[0])),N=400;let c=0;for(let k=0;k<N;k++){const q=sample(it,r);if((q[0]-p[0])**2+(q[1]-p[1])**2<.0225)c++}return Math.max(1,Math.round(100*c/N))};
 const sample=(it,r)=>{let w=it[1].reduce((a,c)=>a+c[2],0)*r(),c=it[1][0];for(const k of it[1]){w-=k[2];if(w<=0){c=k;break}}
  const s=spread(it)*1.15,g=()=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*Math.PI*r());return[clamp(c[0]+g()*s),clamp(c[1]+g()*s)]};
 
@@ -537,10 +556,10 @@ function vReveal(){
  `<button class="cta" id="nxt">${k<4?'Next':'See my Mind Meld'}</button><div class="row" style="margin-top:10px;justify-content:center"><button class="ghost" id="skip">Skip to results</button></div></section>`}
 
 function vMatch(){
- const n=R.n,d=dayData(n),f=R.tg.f,fn=esc(f.name),sc=score(n,R.p,R.tg),isT=n===TODAY&&R.scored;
+ const n=R.n,d=dayData(n),f=R.tg.f,fn=esc(f.name),sc=score(n,R.p,R.tg),isT=n===TODAY&&R.scored,tr=meldTier(n,sc.head);
  const lines=d.items.map((_,i)=>`<line x1="${BX(R.p[i][0])}" y1="${BY(R.p[i][1])}" x2="${BX(f.p[i][0])}" y2="${BY(f.p[i][1])}"/>`).join('');
  const toks=d.items.map((_,i)=>tok(f.p[i],f.color,'',hash(f.name),28,'pop',String(i+1))).join('')+d.items.map((_,i)=>tok(R.p[i],ME_C,'',7,32,'me pop',String(i+1))).join('');
- const head=`<section class="hero-score"><span class="k">Day ${n}${R.scored?'':' · practice'}</span><div class="medal">${medalSVG(hash(JSON.stringify(R.p)+':'+n))}<div class="num"><span>${sc.head}<small>%</small></span></div></div><div class="lbl">You and ${fn}</div><p class="meaning">${meaning(sc.head)}</p>${R.conn?`<p class="conn">${R.conn==='new'?`${fn} is in your squad now.`:`${fn}’s Day ${n} picks are saved.`} Each time ${fn} sends you a score link, it shows up here.</p>`:''}</section>`;
+ const head=`<section class="hero-score"><span class="k">Day ${n}${R.scored?'':' · practice'}</span><div class="medal">${medalSVG(hash(JSON.stringify(R.p)+':'+n))}<div class="num"><span>${sc.head}<small>%</small></span></div></div><div class="tiername">${tr.k}</div><div class="ladder" aria-label="Meld level ${tr.i+1} of ${TIERS.length}">${TIERS.map((t,j)=>`<span class="${j<tr.i?'past':j===tr.i?'on':''}">${t.k}</span>`).join('')}</div><div class="lbl">You and ${fn}</div><p class="meaning">${tr.d}.${tr.i>=2?` Only ${tr.top}% of pairs get here today.`:` ${meaning(sc.head)}`}</p>${R.conn?`<p class="conn">${R.conn==='new'?`${fn} is in your squad now.`:`${fn}’s Day ${n} picks are saved.`} Each time ${fn} sends you a score link, it shows up here.</p>`:''}</section>`;
  const cmp=`<section class="panel"><div class="ph2"><h3>Your picks and ${fn}’s</h3><span class="lg"><i class="me"></i><b>You</b><i></i><b>${fn}</b></span></div>`+
   board(n,{tokens:toks,lines,id:'mb',anc:true})+
   `<div class="mitems">${d.items.map((it,i)=>`<div class="mi"><i class="n">${i+1}</i><span>${esc(it[0])}</span><em>${closeWord(sc.per[i])}</em></div>`).join('')}</div></section>`;
@@ -548,7 +567,17 @@ function vMatch(){
   `<div class="namebox"><label for="nm">Your name</label><input id="nm" maxlength="8" value="${esc(S.name)}" placeholder="Your name" autocomplete="off"></div>`+
   `<a class="cta" id="invsq" target="_blank" rel="noopener">Invite your squad</a><textarea class="fallback" id="fb" hidden readonly></textarea>`+
   `<a class="btn line" id="sendback" target="_blank" rel="noopener">Send ${fn} your score</a></section>`:'';
- return topbar(1)+`<div class="match">${head}${sq}${cmp}<div class="row"><button class="ghost" id="home" style="flex:1">Back to today</button></div><button class="linkish" id="reset" style="display:block;margin:0 auto">Prototype: start over as a new player</button></div><div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shh"><div class="sh-card"><h3 id="shh"></h3><p class="sh-to" id="shto"></p><div class="bubble" id="shb"></div><a class="btn sms" id="shsms" target="_blank" rel="noopener">Open in Messages</a><button class="btn alt" id="shgo"></button><button class="btn alt" id="shcp">Copy text</button><button class="ghost" id="shx">Close</button><textarea class="fallback" id="shfb" hidden readonly></textarea></div></div>`}
+ const hi=sc.per.indexOf(Math.max(...sc.per)),lo=sc.per.indexOf(Math.min(...sc.per));
+ const hot=pp=>{const w=d.items.map((it,i)=>nearShare(it,pp[i]));const i=w.indexOf(Math.min(...w));return{i,pct:w[i]}};
+ const mid=i=>[(R.p[i][0]+f.p[i][0])/2,(R.p[i][1]+f.p[i][1])/2];
+ const lc1=t=>t.charAt(0).toLowerCase()+t.slice(1);
+ const mh=hot(R.p),th=hot(f.p);
+ const rows=[[`Agree most`,`<b>${esc(d.items[hi][0])}</b>. You both said ${esc(lc1(readout(mid(hi),d)))}.`]];
+ if(sc.per[hi]-sc.per[lo]>=10)rows.push([`Split hardest`,`<b>${esc(d.items[lo][0])}</b>. You said ${esc(lc1(readout(R.p[lo],d)))}, ${fn} said ${esc(lc1(readout(f.p[lo],d)))}.`]);
+ rows.push([`Your hot take`,`<b>${esc(d.items[mh.i][0])}</b>. Only ${mh.pct}% of New York put it where you did.`]);
+ rows.push([`${fn}’s hot take`,`<b>${esc(d.items[th.i][0])}</b>. Only ${th.pct}% of New York put it where ${fn} did.`]);
+ const talk=`<section class="panel talk"><h3>Something to talk about</h3>${rows.map(([k,v])=>`<div class="tk"><span>${k}</span><p>${v}</p></div>`).join('')}</section>`;
+ return topbar(1)+`<div class="match">${head}${sq}${talk}${cmp}<div class="row"><button class="ghost" id="home" style="flex:1">Back to today</button></div><button class="linkish" id="reset" style="display:block;margin:0 auto">Prototype: start over as a new player</button></div><div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shh"><div class="sh-card"><h3 id="shh"></h3><p class="sh-to" id="shto"></p><div class="bubble" id="shb"></div><a class="btn sms" id="shsms" target="_blank" rel="noopener">Open in Messages</a><button class="btn alt" id="shgo"></button><button class="btn alt" id="shcp">Copy text</button><button class="ghost" id="shx">Close</button><textarea class="fallback" id="shfb" hidden readonly></textarea></div></div>`}
 
 function vResult(){
  const n=R.n,d=dayData(n),sc=score(n,R.p,R.tg),isT=n===TODAY&&R.scored;
@@ -664,8 +693,9 @@ const bind={
   const nm=()=>S.name.charAt(0).toUpperCase()+S.name.slice(1).toLowerCase();
   const d=dayData(R.n),hi=sc.per.indexOf(Math.max(...sc.per)),lo=sc.per.indexOf(Math.min(...sc.per));
   const link=()=>`${APP_URL}#meld-${myName()}-${enc(R.n,R.p)}`;
-  const squadTxt=()=>(sc.head<35?`${f.name} and I are only ${sc.head}% in sync on today’s Meldmap. Are you more on my wavelength?`:`I’m ${sc.head}% in sync with ${f.name} on today’s Meldmap. Can you beat that?`)+`\nPlace 5 things by gut feel and see how in sync we are:\n${link()}`;
-  const backTxt=()=>`We’re ${sc.head}% in sync on today’s Meldmap ${sc.per.map(v=>EMO[tier(v)]).join('')}`+(sc.per[hi]-sc.per[lo]<10?'':`\nClosest on ${d.items[hi][0]}. Furthest apart on ${d.items[lo][0]}.`)+`\nSee our maps side by side:\n${link()}`;
+  const tr=meldTier(R.n,sc.head);
+  const squadTxt=()=>(tr.i<2?`${f.name} and I only hit ${tr.k} on today’s Meldmap, ${sc.head}% in sync. Are you more on my wavelength?`:`${f.name} and I hit ${tr.k} on today’s Meldmap, ${sc.head}% in sync. Only ${tr.top}% of pairs get there. Can you stick closer?`)+`\nPlace 5 things by gut feel and see how in sync we are:\n${link()}`;
+  const backTxt=()=>`We hit ${tr.k} on today’s Meldmap, ${sc.head}% in sync ${sc.per.map(v=>EMO[tier(v)]).join('')}`+(sc.per[hi]-sc.per[lo]<10?'':`\nClosest on ${d.items[hi][0]}. Furthest apart on ${d.items[lo][0]}.`)+`\nSee our maps side by side:\n${link()}`;
   let cur='';
   const sheet=(title,to,t)=>{cur=t;$('#shh').textContent=title;$('#shto').textContent=to;
    $('#shb').innerHTML=esc(t).replace(/(https:\/\/\S+)/g,'<a>$1</a>');$('#shfb').hidden=true;
