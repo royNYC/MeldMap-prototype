@@ -676,7 +676,12 @@ const bind={
   $('#nm')&&($('#nm').oninput=e=>{S.name=e.target.value.replace(/[^A-Za-z]/g,'').slice(0,8);save();setLinks()});
   const sms=t=>'sms:&body='+encodeURIComponent(t);
   const setLinks=()=>{$('#invsq')&&($('#invsq').href=sms(squadTxt()));$('#sendback')&&($('#sendback').href=sms(backTxt()))};setLinks();
-  $('#invsq')&&($('#invsq').onclick=e=>{if(needName())e.preventDefault()});
+  const framed=(()=>{try{return window.top!==window}catch(_){return true}})();
+  const share=(e,t)=>{if(framed)return;e.preventDefault();const b=e.currentTarget;
+   const copy=()=>{cp(t,b);toast('Copied. Paste it into a message')};
+   if(navigator.share)navigator.share({text:t}).catch(err=>{if(err&&err.name!=='AbortError')copy()});else copy()};
+  $('#invsq')&&($('#invsq').onclick=e=>{if(needName()){e.preventDefault();return}share(e,squadTxt())});
+  $('#sendback')&&($('#sendback').onclick=e=>share(e,backTxt()));
   
  },
  result(){
