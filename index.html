@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meldmap</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Meldmap">
+<meta property="og:title" content="Can you read my mind?">
+<meta property="og:description" content="Place 5 things by gut feel and see how in sync we are. A daily game from Meldmap.">
+<meta property="og:image" content="https://meldmap.com/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Place 5 things by gut feel and see how in sync you are with a friend.">
 <meta name="claude:search" content="Meldmap is a playable daily game prototype. Each day you place five things on a two-axis map by feel, such as calm to chaotic or old money to new money, then see how in sync you are with a squad of friends, one friend's meld code or a simulated crowd. Mint Mark look: linen paper, slate ink, engraved guilloche line work, silver and gold coins as game pieces, and a share card struck as a medal that is drawn from your answers without giving them away.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -246,6 +254,11 @@ ol.steps b{display:block;font-weight:600}
 .reveal .meaning{margin-top:6px}
 .talk h3{margin:0 0 4px}
 .talk h3{margin-bottom:12px}
+.face .dom{font-size:9.5px;letter-spacing:.12em;color:var(--mute);opacity:.8;margin-top:2px}
+.quick{margin:10px auto 0;font-size:14px;font-weight:600;color:var(--mute)}
+.welcome #wplay{margin-top:16px}
+.example .exq{font:400 21px/1.25 var(--disp);font-style:normal;color:var(--ink);margin:0 0 10px}
+.example .exq b{font-weight:400;font-style:italic}
 .bondk{margin:16px auto -6px;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .reveal .rare{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--seal)}
 .bondstrip{margin:18px auto 0;max-width:360px;text-align:center}
@@ -442,7 +455,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const myName=()=>(S.name||'ME').toUpperCase().replace(/[^A-Z]/g,'').slice(0,8)||'ME';
 const myCode=(n,p)=>{const s=enc(n,p);return`${myName()}-${s.slice(0,4)}-${s.slice(4,8)}-${s.slice(8,12)}-${s.slice(12)}`};
-let view='home',G=null,R=null,T={type:'squad'},YI=0,codeMsg='',fromLink=false;
+let view='home',G=null,R=null,T={type:'squad'},YI=0,codeMsg='',fromLink=false,linkBad=false;
 
 const demoP=(m,n)=>{const r=rng(hash(m.n+':'+n));return dayData(n).items.map(it=>sample(it,r))};
 const INV_C='#b4bac3',APP_URL='https://meldmap.com/';
@@ -521,7 +534,7 @@ function mateChip(m,n){const now=new Date(),tt=m.time&&n===TODAY?new Date(now.ge
  return`<span class="mate${m.played?'':' wait'}">${blob(m.color,m.seed,0,m.name[0])}${esc(m.name)} <em>${m.played?'✓ ':''}${when}</em></span>`}
 
 function vWelcome(){
- const f=T.f,nm=esc(f.name),fi=f.name.charAt(0);
+ const f=T.f,nm=esc(f.name),fi=f.name.charAt(0),wn=f.n||TODAY,ex=esc(dayData(wn).items[0][0]);
  const a=[.3,.7],b=[.4,.62];
  const toks=tok(b,f.color,'',hash(f.name),34,'',fi)+tok(a,ME_C,'',7,34,'me',myIni());
  const lines=`<line x1="${BX(a[0])}" y1="${BY(a[1])}" x2="${BX(b[0])}" y2="${BY(b[1])}"/>`;
@@ -529,9 +542,11 @@ function vWelcome(){
  `<div class="invite">${blob(f.color,hash(f.name),0,fi)}<span><b>${nm}</b> invited you</span></div>`+
  `<h2 class="wh">How in sync are you and ${nm}?</h2>`+
  `<p class="wl">Place 5 things on a map by gut feeling. The closer you land to ${nm}, the higher you score.</p>`+
- `<figure class="example">${board(TODAY,{id:'exb',tokens:toks,lines})}</figure>`+`<div class="bondstrip"><span>Score your bond</span><ol>${TIERS.map((t,j)=>`<li${j===TIERS.length-1?' class="top"':''}><i style="--o:${.25+.75*j/(TIERS.length-1)}"></i>${t.k}</li>`).join('')}</ol></div>`+
+ `<p class="quick">About a minute. ${nm}’s answers stay hidden.</p>`+
+ (wn!==TODAY?`<p class="msg">${nm} sent this on Day ${wn}, so you’ll play that day’s map.</p>`:'')+
  (codeMsg?`<p class="msg">${esc(codeMsg)}</p>`:'')+
  `<button class="cta" id="wplay">Play with ${nm}</button>`+
+ `<figure class="example"><figcaption class="exq">Where would you put <b>${ex}</b>?</figcaption>${board(wn,{id:'exb',tokens:toks,lines})}</figure>`+`<div class="bondstrip"><span>Score your bond</span><ol>${TIERS.map((t,j)=>`<li${j===TIERS.length-1?' class="top"':''}><i style="--o:${.25+.75*j/(TIERS.length-1)}"></i>${t.k}</li>`).join('')}</ol></div>`+
  `<p class="note proto">${f.demo?`Prototype: ${nm}'s answers are simulated. `:''}<button class="linkish" id="full">Full home screen</button></p>`+
  `</section>`}
 
@@ -548,7 +563,7 @@ function vHome(){
  [['squad','Team Lemon'],['ny','New York'],['friend','A friend’s code']].map(([k,l])=>`<button id="mt-${k}" data-mt="${k}" aria-pressed="${T.type===k}">${l}</button>`).join('')+`</div>`+
  (T.type==='friend'?`<div class="codebox"><input id="code" inputmode="text" autocomplete="off" spellcheck="false" placeholder="IVY-K7Q2-M9XA-P4B2-T6RW" value="${f?esc(f.name.toUpperCase()+'-'+f.raw):''}" aria-label="Friend's meld code"><button class="btn coral" id="usecode">Use</button></div>`:'')+
  (codeMsg?`<p class="msg">${esc(codeMsg)}</p>`:'')+
- (T.type==='friend'&&f?`<p class="msg">Melding with ${esc(f.name)}</p>`:'')+
+ (T.type==='friend'&&f?`<p class="msg">Melding with ${esc(f.name)}${f.n!==TODAY?` on Day ${f.n}`:''}</p>`:'')+
  `</div><button class="cta" id="play" ${T.type==='friend'&&!f?'disabled':''}>Play Day ${TODAY}</button>`)+
  `<p class="note">Five things, one map, about two minutes. Nobody sees your answers until they've placed theirs.</p></section></div>`+
  `<div class="col">${vYest()}${vArch()}</div></div>`+
@@ -599,14 +614,14 @@ function vMatch(){
  const toks=d.items.map((_,i)=>tok(f.p[i],f.color,'',hash(f.name),28,'pop',String(i+1))).join('')+d.items.map((_,i)=>tok(R.p[i],ME_C,'',7,32,'me pop',String(i+1))).join('');
  const last=TIERS.length-1;
  const meter=`<div class="bondk">Bond strength</div><div class="meter" style="--f:${tr.i/last}" aria-label="Meld level ${tr.i+1} of ${TIERS.length}: ${tr.k}"><i class="track"></i><i class="fill"></i>${TIERS.map((t,j)=>`<span class="mk${j<=tr.i?' on':''}${j===tr.i?' cur':''}" style="left:${10+80*j/last}%;--d:${.5+.7*j/last}s"></span>`).join('')}<div class="ml">${TIERS.map((t,j)=>`<em class="${j===tr.i?'cur':''}">${t.k}</em>`).join('')}</div></div>`;
- const head=`<section class="hero-score reveal"><span class="k">Day ${n}${R.scored?'':' · practice'}</span><div class="lbl">You and ${fn}</div><div class="medal strike">${medalSVG(hash(JSON.stringify(R.p)+':'+n),33)}<div class="face"><b class="tn${tr.k.length>7?' long':''}">${tr.k}</b><span class="pc">${sc.head}% in sync</span></div></div>${meter}<p class="meaning">${tr.i===last?'Fully melded. It doesn’t get closer than this.':`${tr.d}. Next up: ${TIERS[tr.i+1].k}.`}${tr.i>=2?`<span class="rare">Only ${tr.top}% of pairs get here today</span>`:''}</p>${R.conn?`<p class="conn">${R.conn==='new'?`${fn} is in your squad now.`:`${fn}’s Day ${n} picks are saved.`} Each time ${fn} sends you a score link, it shows up here.</p>`:''}</section>`;
+ const head=`<section class="hero-score reveal"><span class="k">Day ${n}${R.scored?'':' · practice'}</span><div class="lbl">You and ${fn}</div><div class="medal strike">${medalSVG(hash(JSON.stringify(R.p)+':'+n),33)}<div class="face"><b class="tn${tr.k.length>7?' long':''}">${tr.k}</b><span class="pc">${sc.head}% in sync</span><span class="dom">meldmap.com</span></div></div>${meter}<p class="meaning">${tr.i===last?'Fully melded. It doesn’t get closer than this.':`${tr.d}. Next up: ${TIERS[tr.i+1].k}.`}${tr.i>=2?`<span class="rare">Only ${tr.top}% of pairs get here today</span>`:''}</p>${R.conn?`<p class="conn">${R.conn==='new'?`${fn} is in your squad now.`:`${fn}’s Day ${n} picks are saved.`} Each time ${fn} sends you a score link, it shows up here.</p>`:''}</section>`;
  const cmp=`<section class="panel"><div class="ph2"><h3>Your picks and ${fn}’s</h3><span class="lg"><i class="me"></i><b>You</b><i></i><b>${fn}</b></span></div>`+
   board(n,{tokens:toks,lines,id:'mb',anc:true})+
   `<div class="mitems">${d.items.map((it,i)=>`<div class="mi"><i class="n">${i+1}</i><span>${esc(it[0])}</span><em>${closeWord(sc.per[i])}</em></div>`).join('')}</div></section>`;
- const sq=isT?`<section class="panel squadup"><h3>How in sync is your squad?</h3><p class="sub">Send your picks to friends. Each one plays against you.</p>`+
+ const sq=(isT||R.scored)?`<section class="panel squadup"><h3>Send ${fn} your score</h3><p class="sub">Then see who else is on your wavelength.</p>`+
   `<div class="namebox"><label for="nm">Your name</label><input id="nm" maxlength="8" value="${esc(S.name)}" placeholder="Your name" autocomplete="off"></div>`+
-  `<a class="cta" id="invsq" target="_blank" rel="noopener">Invite your squad</a><textarea class="fallback" id="fb" hidden readonly></textarea>`+
-  `<a class="btn line" id="sendback" target="_blank" rel="noopener">Send ${fn} your score</a></section>`:'';
+  `<a class="cta" id="sendback" target="_blank" rel="noopener">Send ${fn} your score</a><textarea class="fallback" id="fb" hidden readonly></textarea>`+
+  `<a class="btn line" id="invsq" target="_blank" rel="noopener">Invite your squad</a></section>`:'';
  const hi=sc.per.indexOf(Math.max(...sc.per)),lo=sc.per.indexOf(Math.min(...sc.per));
  const hot=pp=>{const w=d.items.map((it,i)=>nearShare(it,pp[i]));const i=w.indexOf(Math.min(...w));return{i,pct:w[i]}};
  const mid=i=>[(R.p[i][0]+f.p[i][0])/2,(R.p[i][1]+f.p[i][1])/2];
@@ -685,27 +700,27 @@ function render(){
 function go(v){hideLoupe(0);view=v;render();scrollTo(0,0)}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2800)}
 function startGame(n,scored){let tg={...T};if(tg.type==='friend'&&(!tg.f||tg.f.n!==n))tg={type:'squad'};G={n,scored,i:0,pos:[],cur:null,tg};go('play')}
-function parseCode(raw){
+function parseCode(raw,isLink){
  const parts=raw.toUpperCase().trim().split(/[\s\-–—]+/).filter(Boolean);if(parts.length<2)return'Enter a code like IVY-K7Q2-M9XA-P4B2-T6RW.';
  const nm=parts[0].replace(/[^A-Z]/g,''),s=parts.slice(1).join('');const r=nm&&dec(s);
- if(!r)return"That code doesn't look right. Check it with your friend.";
- if(r.n!==TODAY)return`That code was for Day ${r.n}. Codes only work on the day they were made.`;
+ if(!r)return isLink?'That link looks cut off. Ask your friend to send it again, or play today’s map.':"That code doesn't look right. Check it with your friend.";
+ if(r.n>TODAY||r.n<1)return`That ${isLink?'link':'code'} is for a day that hasn’t started here yet, so here’s today’s map.`;
  T={type:'friend',f:{name:cap(nm),color:INV_C,p:r.p,n:r.n,raw:s}};return''}
 function connect(nm,r,raw){const mine=S.plays[r.n];if(JSON.stringify(mine.p)===JSON.stringify(r.p))return false;
  let a=S.adds.find(z=>z.name===nm);const isNew=!a;if(!a){a={name:nm,color:INV_C,plays:{}};S.adds.push(a)}a.plays[r.n]=r.p;save();
  R={n:r.n,p:mine.p,tg:{type:'friend',f:{name:nm,color:a.color,p:r.p,n:r.n,raw}},scored:true,k:0,conn:isNew?'new':'old'};view='match';fromLink=false;codeMsg='';return true}
 function readHash(){const m=/^#meld-([A-Za-z]{1,8})-([2-9A-Za-z]{16})$/.exec(location.hash);if(!m)return;
- const raw=m[2].toUpperCase(),r=dec(raw),nm=cap(m[1].toUpperCase());if(r&&S.plays[r.n]&&connect(nm,r,raw))return;
- codeMsg=parseCode(m[1]+'-'+m[2]);fromLink=!codeMsg}
+ const raw=m[2].toUpperCase(),r=dec(raw),nm0=cap(m[1].toUpperCase()),nm=nm0==='Me'?'Friend':nm0;if(r&&S.plays[r.n]&&connect(nm,r,raw))return;
+ codeMsg=parseCode(nm+'-'+m[2],true);fromLink=!codeMsg;if(codeMsg)linkBad=true}
 const bind={
  welcome(){
-  $('#wplay').onclick=()=>startGame(TODAY,true);
+  $('#wplay').onclick=()=>startGame(T.f&&T.f.n||TODAY,true);
   $('#full').onclick=()=>{fromLink=false;go('home')};
  },
  home(){
   app.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const k=b.dataset.mt;codeMsg='';if(k==='friend'){if(T.type!=='friend')T={type:'friend',f:null}}else T={type:k};render()});
   const uc=$('#usecode');if(uc){const go2=()=>{codeMsg=parseCode($('#code').value);if(codeMsg)T={type:'friend',f:null};render();$('#play')&&!codeMsg&&$('#play').focus()};uc.onclick=go2;$('#code').onkeydown=e=>{if(e.key==='Enter')go2()}}
-  $('#play')&&($('#play').onclick=()=>startGame(TODAY,true));
+  $('#play')&&($('#play').onclick=()=>startGame(T.type==='friend'&&T.f&&!S.plays[T.f.n]?T.f.n:TODAY,true));
   $('#see')&&($('#see').onclick=()=>{const pl=S.plays[TODAY];R={n:TODAY,p:pl.p,tg:pl.tg,scored:true,k:0};go(pl.tg.type==='friend'?'match':'result')});
   bindYest();
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const n=+b.dataset.day,pl=S.plays[n];
@@ -738,8 +753,8 @@ const bind={
   const d=dayData(R.n),hi=sc.per.indexOf(Math.max(...sc.per)),lo=sc.per.indexOf(Math.min(...sc.per));
   const link=()=>`${APP_URL}#meld-${myName()}-${enc(R.n,R.p)}`;
   const tr=meldTier(R.n,sc.head);
-  const squadTxt=()=>(tr.i<2?`${f.name} and I only hit ${tr.k} on today’s Meldmap, ${sc.head}% in sync. Are you more on my wavelength?`:`${f.name} and I hit ${tr.k} on today’s Meldmap, ${sc.head}% in sync. Only ${tr.top}% of pairs get there. Can you stick closer?`)+`\nPlace 5 things by gut feel and see how in sync we are:\n${link()}`;
-  const backTxt=()=>`We hit ${tr.k} on today’s Meldmap, ${sc.head}% in sync ${sc.per.map(v=>EMO[tier(v)]).join('')}`+(sc.per[hi]-sc.per[lo]<10?'':`\nClosest on ${d.items[hi][0]}. Furthest apart on ${d.items[lo][0]}.`)+`\nSee our maps side by side:\n${link()}`;
+  const squadTxt=()=>`Can you read my mind? Place 5 things by gut feel and see how in sync we are:\n${link()}`;
+  const backTxt=()=>`We hit ${tr.k} on ${R.n===TODAY?'today’s Meldmap':'Meldmap Day '+R.n}, ${sc.head}% in sync ${sc.per.map(v=>EMO[tier(v)]).join('')}`+(sc.per[hi]-sc.per[lo]<10?'':`\nClosest on ${d.items[hi][0]}. Furthest apart on ${d.items[lo][0]}.`)+`\nSee our maps side by side:\n${link()}`;
   let cur='';
   const sheet=(title,to,t)=>{cur=t;$('#shh').textContent=title;$('#shto').textContent=to;
    $('#shb').innerHTML=esc(t).replace(/(https:\/\/\S+)/g,'<a>$1</a>');$('#shfb').hidden=true;
@@ -776,12 +791,13 @@ const bind={
   const im=$('#aura');
   if(im){const draw=()=>{if(!R||view!=='result')return;const sc=score(R.n,R.p,R.tg);aura(R.n,R.p,R.tg,sc).then(u=>{im.src=u}).catch(()=>{})};draw();
    const txt=()=>{const sc=score(R.n,R.p,R.tg);return`Meldmap · Day ${R.n}\n${sc.label}: ${sc.head}%\n${sc.per.map(v=>EMO[tier(v)]).join('')}\nMeld with me: ${myCode(R.n,R.p)}`};
-   const inv=()=>`Can you read my mind? Play today's Meldmap with me: ${APP_URL}#meld-${myName()}-${enc(R.n,R.p)}\nOr open Meldmap and enter my meld code: ${myCode(R.n,R.p)}`;
+   const inv=()=>`Can you read my mind? Place 5 things by gut feel and see how in sync we are:\n${APP_URL}#meld-${myName()}-${enc(R.n,R.p)}`;
    const cp=(t,btn)=>{const done=()=>{const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1600)};
     const fb=()=>{const f=$('#fb');f.hidden=false;f.value=t;f.focus();f.select();toast('Copying is blocked here, so the text is selected below')};
     try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}};
-   $('#cpres').onclick=e=>cp(txt(),e.currentTarget);$('#cpinv').onclick=e=>cp(inv(),e.currentTarget);
-   $('#cpinv2')&&($('#cpinv2').onclick=e=>cp(inv(),e.currentTarget));
+   const named=()=>{if(S.name)return true;toast('Add your name first so your friends know it’s you');const x=$('#nm');x&&x.focus();return false};
+   $('#cpres').onclick=e=>cp(txt(),e.currentTarget);$('#cpinv').onclick=e=>{if(named())cp(inv(),e.currentTarget)};
+   $('#cpinv2')&&($('#cpinv2').onclick=e=>{if(named())cp(inv(),e.currentTarget)});
    $('#sendback')&&($('#sendback').onclick=e=>{const t=txt(),b=e.currentTarget;if(!S.name){toast('Add your name first so '+R.tg.f.name+' knows it’s you');$('#nm').focus();return}
     if(navigator.share){navigator.share({text:t}).catch(()=>{})}else cp(t,b)});
    $('#nm').oninput=e=>{S.name=e.target.value.replace(/[^A-Za-z]/g,'').slice(0,8);save();$('#mycode').textContent=myCode(R.n,R.p);clearTimeout(draw.h);draw.h=setTimeout(draw,500)};
@@ -831,8 +847,10 @@ function lock(){
  R={n:G.n,p:G.pos,tg:G.tg,scored:G.scored,k:0};G=null;go(R.tg.type==='friend'?'match':'reveal')}
 setInterval(()=>{const e=$('#cd');if(!e)return;const now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),s=Math.max(0,Math.floor((mid-now)/1000));
  e.textContent=[s/3600|0,(s%3600)/60|0,s%60].map(v=>String(v).padStart(2,'0')).join(':')},1000);
-function maybeWelcome(){const fresh=!S.tut&&!Object.keys(S.plays).length;
- if(!S.plays[TODAY]&&(view==='home'||view==='welcome')&&((fromLink&&T.type==='friend'&&T.f)||fresh)){if(T.type!=='friend'||!T.f){T={type:'friend',f:demoInviter()};if(codeMsg)codeMsg='That invite link didn’t work, so this is a sample round with Roy.'}view='welcome'}}
+function maybeWelcome(){const fresh=!S.tut&&!Object.keys(S.plays).length;if(view!=='home'&&view!=='welcome')return;
+ if(fromLink&&T.type==='friend'&&T.f){if(!S.plays[T.f.n])view='welcome';return}
+ if(linkBad){if(view==='welcome')view='home';if(T.type==='friend'&&(!T.f||T.f.demo))T={type:'squad'};return}
+ if(fresh&&!S.plays[TODAY]){if(T.type!=='friend'||!T.f)T={type:'friend',f:demoInviter()};view='welcome'}}
 function resetAll(){S.name='';S.plays={};S.adds=[];S.tess={};S.tut=0;S.unlock=0;save();T={type:'squad'};codeMsg='';fromLink=false;G=null;R=null;view='home';readHash();maybeWelcome();render();scrollTo(0,0)}
 addEventListener('hashchange',()=>{const v=view,r0=R;readHash();if(view!==v||R!==r0){render();scrollTo(0,0)}else if(view==='home'||view==='welcome'){maybeWelcome();render()}});
 
