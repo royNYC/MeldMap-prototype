@@ -219,12 +219,38 @@ ol.steps b{display:block;font-weight:600}
 .ladder span{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:999px;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
 .ladder span.past{color:var(--ink);box-shadow:inset 0 0 0 1px var(--mute)}
 .ladder span.on{color:var(--paper);background:var(--ink);box-shadow:none}
+.reveal .lbl{margin:2px 0 8px!important;font-size:28px!important}
+.match .medal.strike{width:min(66vw,252px)}
+.medal .face{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;padding:0 21%}
+.face .tn{font:400 44px/.95 var(--disp);color:#2b3748;letter-spacing:-.01em;animation:land .45s .42s both}
+.face .tn.long{font-size:33px}
+.face .pc{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);animation:rise .4s .75s both}
+.strike{animation:strike .55s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes strike{0%{transform:scale(1.16) rotate(-8deg);opacity:0}55%{opacity:1}100%{transform:none}}
+@keyframes land{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+.meter{position:relative;width:min(78%,300px);height:40px;margin:14px auto 0}
+.meter i{position:absolute;left:0;right:0;top:6px;height:2px;border-radius:2px}
+.meter .track{background:var(--line)}
+.meter .fill{background:var(--ink);right:auto;width:calc(var(--f)*100%);transform-origin:left;animation:fillm .7s .5s cubic-bezier(.3,.7,.3,1) both}
+@keyframes fillm{from{transform:scaleX(0)}}
+.meter .mk{position:absolute;top:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
+.meter .mk.on{background:var(--ink);box-shadow:none;animation:mk .25s var(--d) both}
+.meter .mk.cur{width:18px;height:18px;margin:-2px 0 0 -9px;background:var(--seal);box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--seal)}
+@keyframes mk{from{background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}}
+.meter em{position:absolute;top:22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.meter .mk.cur em{color:var(--ink);top:24px}
+.meter .mk.first em{left:0;transform:none}.meter .mk.last em{left:auto;right:0;transform:none}
+.reveal .meaning{margin-top:6px}
 .talk h3{margin:0 0 4px}
-.talk .tk{padding:10px 0;border-top:1px solid var(--line)}
-.talk .tk:first-of-type{border-top:0}
-.talk .tk span{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.talk .tk p{margin:2px 0 0;font-size:16px;line-height:1.35}
-.talk .tk b{font-weight:600}
+.talk h3{margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{display:grid;justify-items:start;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.tile svg{width:100%;height:auto;display:block}
+.tile .bx{fill:#f4f0e8;stroke:var(--line);stroke-width:1}.tile .ax{stroke:var(--line);stroke-width:.8;fill:none}
+.tile .cr circle{fill:#2b3748;opacity:.16}.tile .ln{stroke:#2b3748;stroke-width:1.4;stroke-dasharray:3 3}
+.tile .tag{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tile b{font-size:15px;font-weight:600;line-height:1.2}
+.tile em{font-style:normal;font-size:12px;font-weight:600;color:var(--seal)}
 .squadup{box-shadow:0 0 0 1.5px var(--seal),0 10px 28px var(--shade)}
 .squadup .sub{margin-bottom:0}
 .sheet{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(27,35,48,.38)}
@@ -459,7 +485,7 @@ const frameD=(x0,y0,x1,y1,a,kx,ky,ph)=>wv(x0,y0,x1,y0,a,kx,ph)+wv(x1,y0,x1,y1,a,
 const GUIL=`<svg class="guil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[0,1,2].map(p=>`<path d="${frameD(2.6,2.6,97.4,97.4,.9,30,30,p*2.1)}"/>`).join('')}<rect x="5" y="5" width="90" height="90" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width=".6" vector-effect="non-scaling-stroke"/></svg>`;
 const GRID=(()=>{let q='';for(let i=1;i<8;i++){const v=f2(5+90*i/8);if(i!==4)q+=`M${v} 5V95M5 ${v}H95`}return`<svg class="grid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${q}"/><path class="ax0" d="M50 5V95M5 50H95"/></svg>`})();
 const EMB=`<svg class="emb" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="embg" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d9dce1"/><stop offset="1" stop-color="#8f969f"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#embg)" stroke="#7d848e" stroke-width="1.2"/>${roseD(91,50,50,44,2).map(d=>`<path d="${d}" fill="none" stroke="#2b3748" stroke-opacity=".55" stroke-width=".45"/>`).join('')}<circle cx="50" cy="50" r="16" fill="#fbf9f5" stroke="#2b3748" stroke-width=".8"/><text x="50" y="58.5" text-anchor="middle" font-family="Instrument Serif,Georgia,serif" font-size="25" fill="#2b3748">M</text></svg>`;
-function medalSVG(seed){return`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.3" fill="#fbf9f5" stroke="#c9c3b6" stroke-width=".6"/><circle cx="50" cy="50" r="47" fill="none" stroke="#2b3748" stroke-opacity=".5" stroke-width=".3" stroke-dasharray=".6 .9"/>${roseD(seed,50,50,44,2).map(d=>`<path d="${d}" fill="none" stroke="#2b3748" stroke-opacity=".55" stroke-width=".22"/>`).join('')}<circle cx="50" cy="50" r="25" fill="#fbf9f5" stroke="#2b3748" stroke-width=".45"/></svg>`}
+function medalSVG(seed,inner=25){return`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.3" fill="#fbf9f5" stroke="#c9c3b6" stroke-width=".6"/><circle cx="50" cy="50" r="47" fill="none" stroke="#2b3748" stroke-opacity=".5" stroke-width=".3" stroke-dasharray=".6 .9"/>${roseD(seed,50,50,44,2).map(d=>`<path d="${d}" fill="none" stroke="#2b3748" stroke-opacity=".55" stroke-width=".22"/>`).join('')}<circle cx="50" cy="50" r="${inner}" fill="#fbf9f5" stroke="#2b3748" stroke-width=".45"/>${inner>25?`<circle cx="50" cy="50" r="${inner-1.6}" fill="none" stroke="#2b3748" stroke-opacity=".35" stroke-width=".25"/>`:''}</svg>`}
 const HC=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?[143,191,168]:[63,107,90];
 const edge=x=>x<.16?' el':x>.84?' er':'';
 const tok=(p,c,label,seed,size=36,cls='',L)=>`<div class="tok${edge(p[0])}${cls?' '+cls:''}" style="left:${BX(p[0])}%;top:${BY(p[1])}%;--s:${size}px">${blob(c,seed,0,L??ini(label))}${label?`<span class="lab">${esc(label)}</span>`:''}</div>`;
@@ -559,7 +585,9 @@ function vMatch(){
  const n=R.n,d=dayData(n),f=R.tg.f,fn=esc(f.name),sc=score(n,R.p,R.tg),isT=n===TODAY&&R.scored,tr=meldTier(n,sc.head);
  const lines=d.items.map((_,i)=>`<line x1="${BX(R.p[i][0])}" y1="${BY(R.p[i][1])}" x2="${BX(f.p[i][0])}" y2="${BY(f.p[i][1])}"/>`).join('');
  const toks=d.items.map((_,i)=>tok(f.p[i],f.color,'',hash(f.name),28,'pop',String(i+1))).join('')+d.items.map((_,i)=>tok(R.p[i],ME_C,'',7,32,'me pop',String(i+1))).join('');
- const head=`<section class="hero-score"><span class="k">Day ${n}${R.scored?'':' · practice'}</span><div class="medal">${medalSVG(hash(JSON.stringify(R.p)+':'+n))}<div class="num"><span>${sc.head}<small>%</small></span></div></div><div class="tiername">${tr.k}</div><div class="ladder" aria-label="Meld level ${tr.i+1} of ${TIERS.length}">${TIERS.map((t,j)=>`<span class="${j<tr.i?'past':j===tr.i?'on':''}">${t.k}</span>`).join('')}</div><div class="lbl">You and ${fn}</div><p class="meaning">${tr.d}.${tr.i>=2?` Only ${tr.top}% of pairs get here today.`:` ${meaning(sc.head)}`}</p>${R.conn?`<p class="conn">${R.conn==='new'?`${fn} is in your squad now.`:`${fn}’s Day ${n} picks are saved.`} Each time ${fn} sends you a score link, it shows up here.</p>`:''}</section>`;
+ const last=TIERS.length-1;
+ const meter=`<div class="meter" style="--f:${tr.i/last}" aria-label="Meld level ${tr.i+1} of ${TIERS.length}: ${tr.k}"><i class="track"></i><i class="fill"></i>${TIERS.map((t,j)=>`<span class="mk${j<=tr.i?' on':''}${j===tr.i?' cur':''}${j===0?' first':j===last?' last':''}" style="left:${j/last*100}%;--d:${.5+.7*j/last}s"><em>${t.k}</em></span>`).join('')}</div>`;
+ const head=`<section class="hero-score reveal"><span class="k">Day ${n}${R.scored?'':' · practice'}</span><div class="lbl">You and ${fn}</div><div class="medal strike">${medalSVG(hash(JSON.stringify(R.p)+':'+n),33)}<div class="face"><b class="tn${tr.k.length>7?' long':''}">${tr.k}</b><span class="pc">${sc.head}% in sync</span></div></div>${meter}<p class="meaning">${tr.d}.${tr.i>=2?` Only ${tr.top}% of pairs get here today.`:''}</p>${R.conn?`<p class="conn">${R.conn==='new'?`${fn} is in your squad now.`:`${fn}’s Day ${n} picks are saved.`} Each time ${fn} sends you a score link, it shows up here.</p>`:''}</section>`;
  const cmp=`<section class="panel"><div class="ph2"><h3>Your picks and ${fn}’s</h3><span class="lg"><i class="me"></i><b>You</b><i></i><b>${fn}</b></span></div>`+
   board(n,{tokens:toks,lines,id:'mb',anc:true})+
   `<div class="mitems">${d.items.map((it,i)=>`<div class="mi"><i class="n">${i+1}</i><span>${esc(it[0])}</span><em>${closeWord(sc.per[i])}</em></div>`).join('')}</div></section>`;
@@ -572,11 +600,15 @@ function vMatch(){
  const mid=i=>[(R.p[i][0]+f.p[i][0])/2,(R.p[i][1]+f.p[i][1])/2];
  const lc1=t=>t.charAt(0).toLowerCase()+t.slice(1);
  const mh=hot(R.p),th=hot(f.p);
- const rows=[[`Agree most`,`<b>${esc(d.items[hi][0])}</b>. You both said ${esc(lc1(readout(mid(hi),d)))}.`]];
- if(sc.per[hi]-sc.per[lo]>=10)rows.push([`Split hardest`,`<b>${esc(d.items[lo][0])}</b>. You said ${esc(lc1(readout(R.p[lo],d)))}, ${fn} said ${esc(lc1(readout(f.p[lo],d)))}.`]);
- rows.push([`Your hot take`,`<b>${esc(d.items[mh.i][0])}</b>. Only ${mh.pct}% of New York put it where you did.`]);
- rows.push([`${fn}’s hot take`,`<b>${esc(d.items[th.i][0])}</b>. Only ${th.pct}% of New York put it where ${fn} did.`]);
- const talk=`<section class="panel talk"><h3>Something to talk about</h3>${rows.map(([k,v])=>`<div class="tk"><span>${k}</span><p>${v}</p></div>`).join('')}</section>`;
+ const mini=(i,pins,crowd)=>{let dots='';if(crowd){const r=rng(hash('mini:'+d.items[i][0]));for(let k=0;k<70;k++){const q=sample(d.items[i],r);dots+=`<circle cx="${BX(q[0])}" cy="${BY(q[1])}" r="1.6"/>`}}
+  const pin=([p,c])=>`<circle cx="${BX(p[0])}" cy="${BY(p[1])}" r="6.5" fill="${c}" stroke="#fbf9f5" stroke-width="1.6"/>`;
+  const ln=pins.length>1?`<line x1="${BX(pins[0][0][0])}" y1="${BY(pins[0][0][1])}" x2="${BX(pins[1][0][0])}" y2="${BY(pins[1][0][1])}" class="ln"/>`:'';
+  return`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="1" y="1" width="98" height="98" rx="10" class="bx"/><path d="M50 6V94M6 50H94" class="ax"/><g class="cr">${dots}</g>${ln}${pins.map(pin).join('')}</svg>`};
+ const tiles=[[`In sync`,hi,[[R.p[hi],ME_C],[f.p[hi],f.color]],0,'']];
+ if(sc.per[hi]-sc.per[lo]>=10)tiles.push([`Split`,lo,[[R.p[lo],ME_C],[f.p[lo],f.color]],0,'']);
+ tiles.push([`Your hot take`,mh.i,[[R.p[mh.i],ME_C]],1,`${mh.pct}% agree`]);
+ tiles.push([`${fn}’s hot take`,th.i,[[f.p[th.i],f.color]],1,`${th.pct}% agree`]);
+ const talk=`<section class="panel talk"><h3>Your matchup</h3><div class="tiles">${tiles.map(([k,i,pins,cr,st])=>`<div class="tile"><span class="tag">${k}</span>${mini(i,pins,cr)}<b>${esc(d.items[i][0])}</b>${st?`<em>${st}</em>`:''}</div>`).join('')}</div></section>`;
  return topbar(1)+`<div class="match">${head}${sq}${talk}${cmp}<div class="row"><button class="ghost" id="home" style="flex:1">Back to today</button></div><button class="linkish" id="reset" style="display:block;margin:0 auto">Prototype: start over as a new player</button></div><div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shh"><div class="sh-card"><h3 id="shh"></h3><p class="sh-to" id="shto"></p><div class="bubble" id="shb"></div><a class="btn sms" id="shsms" target="_blank" rel="noopener">Open in Messages</a><button class="btn alt" id="shgo"></button><button class="btn alt" id="shcp">Copy text</button><button class="ghost" id="shx">Close</button><textarea class="fallback" id="shfb" hidden readonly></textarea></div></div>`}
 
 function vResult(){
@@ -715,8 +747,9 @@ const bind={
   const copySync=t=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok};
   const showFb=(t,msg)=>{const x=$('#fb');x.hidden=false;x.value=t;x.focus();x.select();toast(msg)};
   const share=(e,t)=>{if(framed)return;e.preventDefault();const b=e.currentTarget;
-   if(navigator.share&&(!navigator.canShare||navigator.canShare({text:t}))){navigator.share({text:t}).catch(err=>{if(err&&err.name==='AbortError')return;showFb(t,'This browser didn’t open its share menu ('+(err&&err.name||'error')+'), so the text is below to copy')});return}
-   if(copySync(t)){const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1600);toast('Copied. Paste it into a message');return}
+   if(navigator.share&&(!navigator.canShare||navigator.canShare({title:'Meldmap',text:t}))){navigator.share({title:'Meldmap',text:t}).catch(err=>{if(err&&err.name==='AbortError')return;showFb(t,'This browser didn’t open its share menu ('+(err&&err.name||'error')+'), so the text is below to copy')});return}
+   const why=window.isSecureContext===false?' (open the https:// address to get the share menu)':'';
+   if(copySync(t)){const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1600);toast('Copied. Paste it into a message'+why);return}
    cp(t,b)};
   $('#invsq')&&($('#invsq').onclick=e=>{if(needName()){e.preventDefault();return}share(e,squadTxt())});
   $('#sendback')&&($('#sendback').onclick=e=>{if(needName()){e.preventDefault();return}share(e,backTxt())});
