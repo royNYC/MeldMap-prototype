@@ -246,6 +246,15 @@ ol.steps b{display:block;font-weight:600}
 .reveal .meaning{margin-top:6px}
 .talk h3{margin:0 0 4px}
 .talk h3{margin-bottom:12px}
+.bondk{margin:16px auto -6px;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.reveal .rare{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--seal)}
+.bondstrip{margin:18px auto 0;max-width:360px;text-align:center}
+.bondstrip span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.bondstrip ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.bondstrip ol::before{content:"";position:absolute;left:10%;right:10%;top:5px;height:2px;background:var(--line)}
+.bondstrip li{position:relative;display:grid;justify-items:center;gap:6px;font-size:10px;line-height:1.2;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.bondstrip li i{width:12px;height:12px;border-radius:50%;background:var(--ink);opacity:var(--o);box-shadow:0 0 0 3px var(--bg)}
+.bondstrip li.top{color:var(--ink)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .tile{display:grid;justify-items:start;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
 .tile svg{width:100%;height:auto;display:block}
@@ -520,7 +529,7 @@ function vWelcome(){
  `<div class="invite">${blob(f.color,hash(f.name),0,fi)}<span><b>${nm}</b> invited you</span></div>`+
  `<h2 class="wh">How in sync are you and ${nm}?</h2>`+
  `<p class="wl">Place 5 things on a map by gut feeling. The closer you land to ${nm}, the higher you score.</p>`+
- `<figure class="example">${board(TODAY,{id:'exb',tokens:toks,lines})}</figure>`+
+ `<figure class="example">${board(TODAY,{id:'exb',tokens:toks,lines})}</figure>`+`<div class="bondstrip"><span>Score your bond</span><ol>${TIERS.map((t,j)=>`<li${j===TIERS.length-1?' class="top"':''}><i style="--o:${.25+.75*j/(TIERS.length-1)}"></i>${t.k}</li>`).join('')}</ol></div>`+
  (codeMsg?`<p class="msg">${esc(codeMsg)}</p>`:'')+
  `<button class="cta" id="wplay">Play with ${nm}</button>`+
  `<p class="note proto">${f.demo?`Prototype: ${nm}'s answers are simulated. `:''}<button class="linkish" id="full">Full home screen</button></p>`+
@@ -589,8 +598,8 @@ function vMatch(){
  const lines=d.items.map((_,i)=>`<line x1="${BX(R.p[i][0])}" y1="${BY(R.p[i][1])}" x2="${BX(f.p[i][0])}" y2="${BY(f.p[i][1])}"/>`).join('');
  const toks=d.items.map((_,i)=>tok(f.p[i],f.color,'',hash(f.name),28,'pop',String(i+1))).join('')+d.items.map((_,i)=>tok(R.p[i],ME_C,'',7,32,'me pop',String(i+1))).join('');
  const last=TIERS.length-1;
- const meter=`<div class="meter" style="--f:${tr.i/last}" aria-label="Meld level ${tr.i+1} of ${TIERS.length}: ${tr.k}"><i class="track"></i><i class="fill"></i>${TIERS.map((t,j)=>`<span class="mk${j<=tr.i?' on':''}${j===tr.i?' cur':''}" style="left:${10+80*j/last}%;--d:${.5+.7*j/last}s"></span>`).join('')}<div class="ml">${TIERS.map((t,j)=>`<em class="${j===tr.i?'cur':''}">${t.k}</em>`).join('')}</div></div>`;
- const head=`<section class="hero-score reveal"><span class="k">Day ${n}${R.scored?'':' · practice'}</span><div class="lbl">You and ${fn}</div><div class="medal strike">${medalSVG(hash(JSON.stringify(R.p)+':'+n),33)}<div class="face"><b class="tn${tr.k.length>7?' long':''}">${tr.k}</b><span class="pc">${sc.head}% in sync</span></div></div>${meter}<p class="meaning">${tr.d}.${tr.i>=2?` Only ${tr.top}% of pairs get here today.`:''}</p>${R.conn?`<p class="conn">${R.conn==='new'?`${fn} is in your squad now.`:`${fn}’s Day ${n} picks are saved.`} Each time ${fn} sends you a score link, it shows up here.</p>`:''}</section>`;
+ const meter=`<div class="bondk">Bond strength</div><div class="meter" style="--f:${tr.i/last}" aria-label="Meld level ${tr.i+1} of ${TIERS.length}: ${tr.k}"><i class="track"></i><i class="fill"></i>${TIERS.map((t,j)=>`<span class="mk${j<=tr.i?' on':''}${j===tr.i?' cur':''}" style="left:${10+80*j/last}%;--d:${.5+.7*j/last}s"></span>`).join('')}<div class="ml">${TIERS.map((t,j)=>`<em class="${j===tr.i?'cur':''}">${t.k}</em>`).join('')}</div></div>`;
+ const head=`<section class="hero-score reveal"><span class="k">Day ${n}${R.scored?'':' · practice'}</span><div class="lbl">You and ${fn}</div><div class="medal strike">${medalSVG(hash(JSON.stringify(R.p)+':'+n),33)}<div class="face"><b class="tn${tr.k.length>7?' long':''}">${tr.k}</b><span class="pc">${sc.head}% in sync</span></div></div>${meter}<p class="meaning">${tr.i===last?'Fully melded. It doesn’t get closer than this.':`${tr.d}. Next up: ${TIERS[tr.i+1].k}.`}${tr.i>=2?`<span class="rare">Only ${tr.top}% of pairs get here today</span>`:''}</p>${R.conn?`<p class="conn">${R.conn==='new'?`${fn} is in your squad now.`:`${fn}’s Day ${n} picks are saved.`} Each time ${fn} sends you a score link, it shows up here.</p>`:''}</section>`;
  const cmp=`<section class="panel"><div class="ph2"><h3>Your picks and ${fn}’s</h3><span class="lg"><i class="me"></i><b>You</b><i></i><b>${fn}</b></span></div>`+
   board(n,{tokens:toks,lines,id:'mb',anc:true})+
   `<div class="mitems">${d.items.map((it,i)=>`<div class="mi"><i class="n">${i+1}</i><span>${esc(it[0])}</span><em>${closeWord(sc.per[i])}</em></div>`).join('')}</div></section>`;
