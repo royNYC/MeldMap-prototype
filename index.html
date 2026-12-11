@@ -380,7 +380,7 @@ const world=(it,p)=>Math.round(100*dens(it,p[0],p[1])/dmax(it));
 const sync=(a,b)=>100*Math.exp(-(((a[0]-b[0])**2+(a[1]-b[1])**2)/.04));
 const meld=(A,B)=>Math.round(A.reduce((t,p,i)=>t+sync(p,B[i]),0)/A.length);
 /* Meld tiers. Swap names freely. q = share of simulated pairs below the tier; m = lowest score that can reach it. */
-const TIERS=[{k:'Post-it',d:'Barely stuck',q:0,m:0},{k:'Tape',d:'Holding, mostly',q:.45,m:15},{k:'Glue',d:'Firmly stuck together',q:.75,m:30},{k:'Epoxy',d:'Industrial strength',q:.92,m:45},{k:'Melded',d:'Practically one brain',q:.98,m:60}];
+const TIERS=[{k:'Static cling',d:'Barely stuck',q:0,m:0},{k:'Tape',d:'Holding, mostly',q:.45,m:15},{k:'Glue',d:'Firmly stuck together',q:.75,m:30},{k:'Epoxy',d:'Industrial strength',q:.92,m:45},{k:'Melded',d:'Practically one brain',q:.98,m:60}];
 const pairsMemo=new Map();
 const crowdPairs=n=>{if(pairsMemo.has(n))return pairsMemo.get(n);const d=dayData(n),r=rng(hash('pairs:'+n)),a=[];
  for(let k=0;k<500;k++){const A=d.items.map(it=>sample(it,r)),B=d.items.map(it=>sample(it,r));a.push(meld(A,B))}pairsMemo.set(n,a);return a};
