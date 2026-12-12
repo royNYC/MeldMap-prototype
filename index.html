@@ -444,7 +444,7 @@ const fcol=nm=>FCOL[hash(nm)%FCOL.length];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();
 const hexA=(h,a)=>{const v=parseInt(h.slice(1),16);return`rgba(${v>>16&255},${v>>8&255},${v&255},${a})`};
 const tier=v=>v==null?0:v>=65?3:v>=35?2:1;
-const EMO=['⬜','🟥','🟨','🟩'];
+const EMO=['⬜','🧦','🩹','🧴','🔩'],emo=v=>EMO[v==null?0:v>=80?4:v>=55?3:v>=30?2:1];
 const avgNN=a=>{const b=a.filter(v=>v!=null);return b.length?b.reduce((x,y)=>x+y,0)/b.length:null};
 const hiLo=per=>{let hi=-1,lo=-1;per.forEach((v,i)=>{if(v==null)return;if(hi<0||v>per[hi])hi=i;if(lo<0||v<per[lo])lo=i});if(hi<0){hi=0;lo=0}return{hi,lo}};
 
@@ -830,7 +830,7 @@ const bind={
   const link2=()=>`${link()}-${tag8(f.name)}-${enc(R.n,f.p)}`;
   const tr=meldTier(R.n,sc.head);
   const squadTxt=()=>`Can you read my mind? Place 5 things by gut feel and see how in sync we are:\n${link()}`;
-  const backTxt=()=>`We hit ${tr.k} on ${R.n===TODAY?'today’s Meldmap':'Meldmap Day '+R.n}, ${sc.head}% in sync ${sc.per.map(v=>EMO[tier(v)]).join('')}`+(sc.per[hi]-sc.per[lo]<10?'':`\nClosest on ${d.items[hi][0]}. Furthest apart on ${d.items[lo][0]}.`)+`\nSee our maps side by side:\n${link2()}`;
+  const backTxt=()=>`We hit ${tr.k}${tr.k==='Melded'?' 🫠':''} on ${R.n===TODAY?'today’s Meldmap':'Meldmap Day '+R.n}, ${sc.head}% in sync ${sc.per.map(emo).join('')}`+(sc.per[hi]-sc.per[lo]<10?'':`\nClosest on ${d.items[hi][0]}. Furthest apart on ${d.items[lo][0]}.`)+`\nSee our maps side by side:\n${link2()}`;
   let cur='';
   const sheet=(title,to,t)=>{cur=t;$('#shh').textContent=title;$('#shto').textContent=to;
    $('#shb').innerHTML=esc(t).replace(/(https:\/\/\S+)/g,'<a>$1</a>');$('#shfb').hidden=true;
@@ -866,7 +866,7 @@ const bind={
   $('#addf')&&($('#addf').onclick=()=>{const f=R.tg.f;let a=S.adds.find(z=>z.name===f.name);if(!a){a={name:f.name,color:f.color,plays:{}};S.adds.push(a)}a.plays[R.n]=f.p;save();render();toast(`${f.name} joined your squad`)});
   const im=$('#aura');
   if(im){const draw=()=>{if(!R||view!=='result')return;const sc=score(R.n,R.p,R.tg);aura(R.n,R.p,R.tg,sc).then(u=>{im.src=u}).catch(()=>{})};draw();
-   const txt=()=>{const sc=score(R.n,R.p,R.tg);return`Meldmap · Day ${R.n}\n${sc.label}: ${sc.head}%\n${sc.per.map(v=>EMO[tier(v)]).join('')}\nMeld with me: ${myCode(R.n,R.p)}`};
+   const txt=()=>{const sc=score(R.n,R.p,R.tg);return`Meldmap · Day ${R.n}\n${sc.label}: ${sc.head}%\n${sc.per.map(emo).join('')}\nMeld with me: ${myCode(R.n,R.p)}`};
    const inv=()=>`Can you read my mind? Place 5 things by gut feel and see how in sync we are:\n${APP_URL}#meld-${myName()}-${enc(R.n,R.p)}`;
    const cp=(t,btn)=>{const done=()=>{const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1600)};
     const fb=()=>{const f=$('#fb');f.hidden=false;f.value=t;f.focus();f.select();toast('Copying is blocked here, so the text is selected below')};
